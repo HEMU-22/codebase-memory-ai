@@ -1,12 +1,14 @@
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
-from fastapi import APIRouter, HTTPException, Depends, Query, status
+from fastapi import APIRouter, HTTPException, Depends, Header, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func
 
 from backend.app.core.key_store import resolve_provider_api_key, save_provider_key
+from backend.app.core.security import decode_access_token
+from backend.app.core.supabase_auth import verify_supabase_jwt
 from backend.app.db.session import get_db
 from backend.app.models.entities import (
     Project as ProjectEntity,
@@ -71,6 +73,14 @@ def list_projects(db: Session = Depends(get_db)) -> APIResponse[List[ProjectResp
     )
 
 
+def _optional_user_id(authorization: Optional[str]) -> Optional[str]:
+    if not isinstance(authorization, str) or not authorization.startswith("Bearer "):
+        return None
+    token = authorization.split(" ", 1)[1].strip()
+    payload = verify_supabase_jwt(token) if token.count(".") == 2 else decode_access_token(token)
+    return str(payload["sub"]) if payload and payload.get("sub") else None
+
+
 @router.post(
     "",
     response_model=APIResponse[ProjectResponse],
@@ -79,11 +89,14 @@ def list_projects(db: Session = Depends(get_db)) -> APIResponse[List[ProjectResp
     description="Registers a new codebase project for indexing and analysis.",
 )
 def create_project(
-    project_in: ProjectCreate, db: Session = Depends(get_db)
+    project_in: ProjectCreate,
+    authorization: Optional[str] = Header(None),
+    db: Session = Depends(get_db),
 ) -> APIResponse[ProjectResponse]:
     project_id = str(uuid.uuid4())
     project = ProjectEntity(
         id=project_id,
+        owner_id=_optional_user_id(authorization),
         name=project_in.name,
         description=project_in.description,
         repository_url=project_in.repository_url,

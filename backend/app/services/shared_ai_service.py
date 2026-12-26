@@ -32,7 +32,7 @@ _DEFAULT_CONFIG: Dict[str, Any] = {
     "providers": {
         "gemini": {
             "display_name": "Google Gemini",
-            "model": "gemini-2.5-flash",
+            "model": "gemini-3-flash-preview",
             "rpm": 15,
             "rpd": 1500,
             "tpm": 1000000,
@@ -42,7 +42,7 @@ _DEFAULT_CONFIG: Dict[str, Any] = {
         },
         "groq": {
             "display_name": "Groq",
-            "model": "llama-3.3-70b-versatile",
+            "model": "llama-3.1-8b-instant",
             "rpm": 30,
             "rpd": 1000,
             "tpm": 12000,
@@ -84,7 +84,7 @@ class SharedAIUnavailableError(Exception):
 def load_shared_ai_config(config_path: Optional[str] = None) -> Dict[str, Any]:
     """Loads config/ai_providers.yaml if available, falling back to safe defaults."""
     if not config_path:
-        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
+        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
         config_path = os.path.join(repo_root, "config", "ai_providers.yaml")
     if os.path.exists(config_path):
         try:
