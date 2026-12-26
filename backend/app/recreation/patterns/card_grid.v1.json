@@ -1,0 +1,8 @@
+{
+  "id": "card_grid",
+  "version": "1.0",
+  "role": "card_grid",
+  "source": "original, authored by project",
+  "description": "Responsive multi-column card grid using placeholder titles and descriptions.",
+  "placeholders_to_replace": ["Section heading", "Card titles", "Card descriptions"]
+}

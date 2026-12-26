@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Codebase Memory AI — Website Intelligence",
+  "version": "1.0.0",
+  "description": "Capture structured design specs (tokens, layout, motion, tech hints) from the active tab only when you click. Never reads cookies or input values.",
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Capture Design Spec"
+  }
+}

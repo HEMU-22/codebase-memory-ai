@@ -1,0 +1,56 @@
+import React from 'react';
+${button_import}
+export interface ${component_name}Plan {
+  name: string;
+  priceLabel: string;
+  features: string[];
+  highlighted?: boolean;
+}
+
+export interface ${component_name}Props {
+  heading?: string;
+  plans?: ${component_name}Plan[];
+  onPrimaryAction?: () => void;
+}
+
+// Pattern source: original, authored by project (pricing_table.v1)
+export const ${component_name}: React.FC<${component_name}Props> = ({
+  heading = 'Plans',
+  plans = [
+    { name: 'Starter', priceLabel: '$0', features: ['Feature A', 'Feature B'] },
+    { name: 'Pro', priceLabel: '$X/mo', features: ['Everything in Starter', 'Feature C'], highlighted: true },
+    { name: 'Team', priceLabel: 'Custom', features: ['Priority support', 'Custom limits'] },
+  ],
+  onPrimaryAction,
+}) => {
+  return (
+    <section
+      className="w-full rounded-2xl border border-white/10 p-6 space-y-6"
+      style={{ backgroundColor: "${bg_color}", fontFamily: "${font_family}" }}
+    >
+      <h2 className="text-2xl font-semibold text-white text-center">{heading}</h2>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {plans.map((plan) => (
+          <div
+            key={plan.name}
+            className="p-5 rounded-xl border border-white/10 bg-white/[0.03] flex flex-col justify-between gap-4"
+            style={plan.highlighted ? { borderColor: "${accent_color}" } : undefined}
+          >
+            <div className="space-y-2">
+              <h3 className="text-sm font-semibold text-white">{plan.name}</h3>
+              <div className="text-2xl font-bold text-white">{plan.priceLabel}</div>
+              <ul className="space-y-1.5 text-xs text-slate-300 pt-2">
+                {plan.features.map((f) => (
+                  <li key={f}>• {f}</li>
+                ))}
+              </ul>
+            </div>
+            ${cta_jsx}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+export default ${component_name};

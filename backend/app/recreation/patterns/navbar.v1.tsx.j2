@@ -1,0 +1,43 @@
+import React from 'react';
+${button_import}
+export interface ${component_name}Props {
+  brandName?: string;
+  links?: Array<{ label: string; href: string }>;
+  onPrimaryAction?: () => void;
+}
+
+// Pattern source: original, authored by project (navbar.v1)
+export const ${component_name}: React.FC<${component_name}Props> = ({
+  brandName = 'Your Brand',
+  links = [
+    { label: 'Overview', href: '#overview' },
+    { label: 'Features', href: '#features' },
+    { label: 'Docs', href: '#docs' },
+  ],
+  onPrimaryAction,
+}) => {
+  return (
+    <header
+      className="w-full border-b border-white/10 px-6 py-4"
+      style={{ backgroundColor: "${bg_color}", fontFamily: "${font_family}" }}
+    >
+      <nav className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4" aria-label="Primary">
+        <a href="#top" className="text-base font-bold text-white tracking-tight">
+          {brandName}
+        </a>
+        <ul className="flex flex-wrap items-center gap-6 text-sm text-slate-300">
+          {links.map((link) => (
+            <li key={link.href}>
+              <a href={link.href} className="hover:text-white transition-colors">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        ${cta_jsx}
+      </nav>
+    </header>
+  );
+};
+
+export default ${component_name};

@@ -1,0 +1,8 @@
+{
+  "id": "pricing_table",
+  "version": "1.0",
+  "role": "pricing_table",
+  "source": "original, authored by project",
+  "description": "Three-tier responsive pricing comparison layout with placeholder plans.",
+  "placeholders_to_replace": ["Plan names", "Prices", "Feature lists", "CTA label"]
+}

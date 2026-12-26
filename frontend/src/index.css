@@ -1,0 +1,288 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+
+    /* =====================================================================
+     * Phase UI-4: FULL TERMINAL THEME TOKENS
+     * Change --term-accent here to re-theme the entire application in one place.
+     * ===================================================================== */
+    --term-bg: #0A0A0A;
+    --term-surface: #111315;
+    --term-surface-2: #16191D;
+    --term-border: #1F2428;
+    --term-border-active: rgba(128, 230, 174, 0.45);
+    --term-text: #E6EDF3;
+    --term-muted: #8A8F98;
+
+    --term-accent: #80E6AE;
+    --term-accent-hover: #9AF0C0;
+    --term-accent-fg: #0A0A0A;
+    --term-accent-soft: rgba(128, 230, 174, 0.12);
+
+    /* Semantic verification & status colors (WCAG AA >= 4.5:1 on #0A0A0A) */
+    --term-verified: #80E6AE;
+    --term-amber: #FDE68A;
+    --term-red: #FCA5A5;
+    --term-info: #93B4D8;
+
+    /* Unified aliases so older components inherit pure terminal theme */
+    --cmai-bg: var(--term-bg);
+    --cmai-surface-1: var(--term-bg);
+    --cmai-surface-2: var(--term-surface);
+    --cmai-surface-3: var(--term-surface-2);
+    --cmai-border: var(--term-border);
+    --cmai-border-strong: rgba(230, 237, 243, 0.18);
+    --cmai-text: var(--term-text);
+    --cmai-text-muted: var(--term-muted);
+    --cmai-text-subtle: var(--term-muted);
+    --cmai-accent: var(--term-accent);
+    --cmai-accent-hover: var(--term-accent-hover);
+    --cmai-accent-fg: var(--term-accent-fg);
+    --cmai-accent-soft: var(--term-accent-soft);
+    --cmai-verified: var(--term-verified);
+    --cmai-partial: var(--term-amber);
+    --cmai-unverified: var(--term-red);
+    --cmai-error: var(--term-red);
+    --cmai-info: var(--term-info);
+
+    /* Floating terminal surfaces — ZERO light/white surfaces */
+    --term-title-bg: #111315;
+    --term-title-fg: #E6EDF3;
+    --term-title-border: #1F2428;
+    --term-body-bg: #0A0A0A;
+    --term-body-fg: #E6EDF3;
+    --term-glow-idle: 0 16px 40px rgba(0, 0, 0, 0.75);
+    --term-glow-typing: 0 16px 44px rgba(0, 0, 0, 0.85), 0 0 24px rgba(128, 230, 174, 0.18);
+
+    --float-bg: #111315;
+    --float-fg: #E6EDF3;
+    --float-muted: #8A8F98;
+    --float-header: #0A0A0A;
+    --float-header-fg: #E6EDF3;
+    --float-border: #1F2428;
+    --float-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+
+    /* Single monospace face for the entire application */
+    --term-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --cmai-font-display: var(--term-font-mono);
+    --cmai-font-sans: var(--term-font-mono);
+    --cmai-font-mono: var(--term-font-mono);
+
+    /* Fluid terminal type scale */
+    --cmai-text-display: clamp(1.3rem, 2vw, 1.85rem);
+    --cmai-text-h1: clamp(1.15rem, 1.6vw, 1.45rem);
+    --cmai-text-h2: clamp(0.95rem, 1.2vw, 1.1rem);
+
+    /* Square / crisp 4px corners */
+    --cmai-radius-sm: 4px;
+    --cmai-radius-md: 4px;
+    --cmai-radius-lg: 4px;
+
+    /* Shadows & glows */
+    --cmai-shadow-card: none;
+    --cmai-glow-accent: 0 0 18px rgba(128, 230, 174, 0.16);
+
+    /* Motion */
+    --cmai-duration-fast: 120ms;
+    --cmai-duration-base: 150ms;
+    --cmai-duration-slow: 240ms;
+    --cmai-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+    --font-sans: var(--term-font-mono);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--term-bg);
+    color: var(--term-text);
+    font-family: var(--term-font-mono);
+  }
+
+  body {
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Consistent 2px mint focus ring across every interactive control */
+  :focus-visible {
+    outline: 2px solid var(--term-accent);
+    outline-offset: 2px;
+  }
+
+  /* Subtle dark scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #1F2428 transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #1F2428;
+    border-radius: 2px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(128, 230, 174, 0.45);
+  }
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #1F2428 transparent;
+}
+
+/* Terminal section eyebrow */
+.cmai-eyebrow {
+  font-family: var(--term-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--term-muted);
+}
+
+/* Terminal flat panels (no soft glass blur) */
+.glass-panel {
+  background: var(--term-surface);
+  border: 1px solid var(--term-border);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.glass-input {
+  background: var(--term-bg);
+  border: 1px solid var(--term-border);
+  border-radius: 4px;
+  font-family: var(--term-font-mono);
+  transition: border-color var(--cmai-duration-fast) var(--cmai-ease-out);
+}
+
+.glass-input:hover {
+  border-color: rgba(230, 237, 243, 0.25);
+}
+
+.glass-input:focus {
+  background: var(--term-bg);
+  border-color: var(--term-accent);
+  box-shadow: 0 0 0 1px var(--term-accent);
+}
+
+.bg-noise {
+  background-image: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Faint dotted grid floor for the login 3D stage */
+.showcase-grid-floor {
+  background-image: radial-gradient(rgba(128, 230, 174, 0.2) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 55%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 55%, #000 35%, transparent 100%);
+}
+
+/* Cursor animations */
+@keyframes cmai-cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.cmai-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  vertical-align: middle;
+  margin-left: 1px;
+  background-color: var(--term-accent);
+}
+.cmai-cursor-idle {
+  animation: cmai-cursor-blink 530ms step-end infinite;
+}
+.cmai-cursor-typing {
+  animation: none;
+  opacity: 1;
+}
+
+/* Terminal block cursor */
+.cmai-block-cursor {
+  display: inline-block;
+  width: 0.52em;
+  height: 1.05em;
+  vertical-align: text-bottom;
+  margin-left: 2px;
+  background-color: var(--term-accent);
+}
+.cmai-block-cursor-idle {
+  animation: cmai-cursor-blink 530ms step-end infinite;
+}
+.cmai-block-cursor-typing {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes cmai-term-dot-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(128, 230, 174, 0.55); }
+  50% { box-shadow: 0 0 0 5px rgba(128, 230, 174, 0); }
+}
+.cmai-term-pulse {
+  animation: cmai-term-dot-pulse 1.8s ease-in-out infinite;
+}
+
+/* Login 3D float oscillation */
+@keyframes cmai-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes cmai-float-shadow {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(0.92); opacity: 0.3; }
+}
+.cmai-float-motion {
+  animation: cmai-float 6s ease-in-out infinite;
+}
+.cmai-float-shadow-motion {
+  animation: cmai-float-shadow 6s ease-in-out infinite;
+}
+
+/* Monospace skeleton shimmer */
+@keyframes cmai-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.cmai-skeleton {
+  background: linear-gradient(90deg, #111315 25%, #1A1F24 50%, #111315 75%);
+  background-size: 200% 100%;
+  animation: cmai-shimmer 1.6s linear infinite;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

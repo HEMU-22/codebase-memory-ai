@@ -1,0 +1,47 @@
+# Shared Free-Tier AI Provider Configuration (Phase E)
+# Limits reflect published free-tier documentation; verify periodically.
+fallback_order:
+  - gemini
+  - groq
+  - cloudflare
+
+quotas:
+  per_user_daily_requests: 50
+  per_user_daily_tokens: 100000
+  global_daily_requests: 1000
+  rate_limit_cooldown_seconds: 60
+  quota_cooldown_seconds: 3600
+
+providers:
+  gemini:
+    display_name: Google Gemini
+    model: gemini-2.5-flash
+    rpm: 15
+    rpd: 1500
+    tpm: 1000000
+    tpd: 10000000
+    last_verified: "2026-12-26"
+    source_url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+    auth_header: "x-goog-api-key"
+
+  groq:
+    display_name: Groq
+    model: llama-3.3-70b-versatile
+    rpm: 30
+    rpd: 1000
+    tpm: 12000
+    tpd: 100000
+    last_verified: "2026-12-26"
+    source_url: "https://console.groq.com/docs/rate-limits"
+    auth_header: "Authorization"
+
+  cloudflare:
+    display_name: Cloudflare Workers AI
+    model: "@cf/meta/llama-3.1-8b-instruct"
+    rpm: 50
+    rpd: 10000
+    tpm: 50000
+    tpd: 500000
+    last_verified: "2026-12-26"
+    source_url: "https://developers.cloudflare.com/workers-ai/platform/limits/"
+    auth_header: "Authorization"

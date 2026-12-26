@@ -1,0 +1,8 @@
+{
+  "id": "footer",
+  "version": "1.0",
+  "role": "footer",
+  "source": "original, authored by project",
+  "description": "Responsive footer with brand placeholder, link columns, and copyright line.",
+  "placeholders_to_replace": ["Brand Name", "Footer links", "Copyright notice"]
+}

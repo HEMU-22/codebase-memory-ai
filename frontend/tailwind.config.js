@@ -1,0 +1,78 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['var(--term-font-mono)', 'JetBrains Mono', 'monospace'],
+        sans: ['var(--term-font-mono)', 'JetBrains Mono', 'monospace'],
+        outfit: ['var(--term-font-mono)', 'JetBrains Mono', 'monospace'],
+        mono: ['var(--term-font-mono)', 'JetBrains Mono', 'monospace'],
+      },
+      colors: {
+        term: {
+          bg: 'var(--term-bg)',
+          surface: 'var(--term-surface)',
+          surface2: 'var(--term-surface-2)',
+          border: 'var(--term-border)',
+          text: 'var(--term-text)',
+          muted: 'var(--term-muted)',
+          accent: 'var(--term-accent)',
+          accentFg: 'var(--term-accent-fg)',
+          amber: 'var(--term-amber)',
+          red: 'var(--term-red)',
+          info: 'var(--term-info)',
+        },
+        cmai: {
+          bg: 'var(--term-bg)',
+          surface1: 'var(--term-bg)',
+          surface2: 'var(--term-surface)',
+          surface3: 'var(--term-surface-2)',
+          border: 'var(--term-border)',
+          borderStrong: 'rgba(230,237,243,0.18)',
+          text: 'var(--term-text)',
+          muted: 'var(--term-muted)',
+          subtle: 'var(--term-muted)',
+          accent: 'var(--term-accent)',
+          accentHover: 'var(--term-accent-hover)',
+          accentFg: 'var(--term-accent-fg)',
+          verified: 'var(--term-verified)',
+          partial: 'var(--term-amber)',
+          unverified: 'var(--term-red)',
+          error: 'var(--term-red)',
+          info: 'var(--term-info)',
+        },
+        cyber: {
+          bg: '#0A0A0A',
+          sidebar: '#0A0A0A',
+          card: '#111315',
+          cyan: '#80E6AE',
+          neonBlue: '#93B4D8',
+          purple: '#8A8F98',
+          green: '#80E6AE',
+          orange: '#FDE68A',
+          text: '#E6EDF3',
+          secondary: '#8A8F98',
+        },
+      },
+      borderRadius: {
+        'cmai-sm': '4px',
+        'cmai-md': '4px',
+        'cmai-lg': '4px',
+      },
+      transitionTimingFunction: {
+        'cmai-out': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+      transitionDuration: {
+        fast: '120ms',
+        base: '150ms',
+        slow: '240ms',
+      },
+    },
+  },
+  plugins: [],
+}

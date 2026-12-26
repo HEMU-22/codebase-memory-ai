@@ -1,0 +1,8 @@
+{
+  "id": "hero",
+  "version": "1.0",
+  "role": "hero",
+  "source": "original, authored by project",
+  "description": "Centered hero banner with headline, supporting copy placeholder, and primary call to action.",
+  "placeholders_to_replace": ["Headline", "Subtitle", "CTA label"]
+}

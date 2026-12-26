@@ -1,0 +1,8 @@
+{
+  "id": "navbar",
+  "version": "1.0",
+  "role": "navbar",
+  "source": "original, authored by project",
+  "description": "Responsive top navigation bar with brand placeholder, nav links, and primary action button.",
+  "placeholders_to_replace": ["Brand Name", "Nav links", "CTA label"]
+}

@@ -1,0 +1,35 @@
+import React from 'react';
+${button_import}
+export interface ${component_name}Props {
+  headline?: string;
+  subtitle?: string;
+  onPrimaryAction?: () => void;
+}
+
+// Pattern source: original, authored by project (hero.v1)
+export const ${component_name}: React.FC<${component_name}Props> = ({
+  headline = 'Build Something Remarkable',
+  subtitle = 'Replace this placeholder copy with your product value proposition.',
+  onPrimaryAction,
+}) => {
+  return (
+    <section
+      className="w-full rounded-2xl border border-white/10 px-6 py-16 text-center space-y-6"
+      style={{ backgroundColor: "${bg_color}", fontFamily: "${font_family}" }}
+    >
+      <div className="max-w-2xl mx-auto space-y-4">
+        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white">
+          {headline}
+        </h1>
+        <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+          {subtitle}
+        </p>
+      </div>
+      <div className="flex justify-center">
+        ${cta_jsx}
+      </div>
+    </section>
+  );
+};
+
+export default ${component_name};

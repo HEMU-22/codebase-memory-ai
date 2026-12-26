@@ -1,0 +1,46 @@
+import React from 'react';
+${button_import}
+export interface ${component_name}Card {
+  id: string;
+  title: string;
+  description: string;
+}
+
+export interface ${component_name}Props {
+  heading?: string;
+  cards?: ${component_name}Card[];
+  onPrimaryAction?: () => void;
+}
+
+// Pattern source: original, authored by project (card_grid.v1)
+export const ${component_name}: React.FC<${component_name}Props> = ({
+  heading = 'Highlights',
+  cards = [
+    { id: '1', title: 'Card One', description: 'Replace with your own concise feature summary.' },
+    { id: '2', title: 'Card Two', description: 'Replace with your own concise feature summary.' },
+    { id: '3', title: 'Card Three', description: 'Replace with your own concise feature summary.' },
+  ],
+  onPrimaryAction,
+}) => {
+  return (
+    <section
+      className="w-full rounded-2xl border border-white/10 p-6 space-y-6"
+      style={{ backgroundColor: "${bg_color}", fontFamily: "${font_family}" }}
+    >
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-semibold text-white">{heading}</h2>
+        ${cta_jsx}
+      </header>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {cards.map((card) => (
+          <article key={card.id} className="p-5 rounded-xl border border-white/10 bg-white/[0.03] space-y-2">
+            <h3 className="text-sm font-semibold text-white">{card.title}</h3>
+            <p className="text-xs text-slate-400 leading-relaxed">{card.description}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+export default ${component_name};

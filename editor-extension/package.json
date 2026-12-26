@@ -1,0 +1,58 @@
+{
+  "name": "codebase-memory-ai-editor",
+  "displayName": "Codebase Memory AI — Inline Assist",
+  "description": "Thin LSP client connecting VS Code to the Codebase Memory AI backend language server (no intelligence logic in the extension).",
+  "version": "1.0.0",
+  "publisher": "codebase-memory-ai",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Linters", "Programming Languages"],
+  "activationEvents": [
+    "onLanguage:python",
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact",
+    "onLanguage:javascript",
+    "onLanguage:javascriptreact"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Codebase Memory AI",
+      "properties": {
+        "codebaseMemory.pythonPath": {
+          "type": "string",
+          "default": "python",
+          "description": "Path to Python executable with backend dependencies installed."
+        },
+        "codebaseMemory.backendRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the Codebase Memory AI repository root."
+        },
+        "codebaseMemory.completionDelayMs": {
+          "type": "number",
+          "default": 300,
+          "description": "Minimum pause in ms before requesting inline ghost-text completion (0 for fast mode)."
+        },
+        "codebaseMemory.enableInlineCompletions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable Tab-to-accept ghost text completions."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.6.2"
+  }
+}

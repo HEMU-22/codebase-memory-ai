@@ -1,0 +1,31 @@
+import React from 'react';
+${button_import}
+export interface ${component_name}Props {
+  brandName?: string;
+  copyright?: string;
+  onPrimaryAction?: () => void;
+}
+
+// Pattern source: original, authored by project (footer.v1)
+export const ${component_name}: React.FC<${component_name}Props> = ({
+  brandName = 'Your Brand',
+  copyright = '© Year Your Company. All rights reserved.',
+  onPrimaryAction,
+}) => {
+  return (
+    <footer
+      className="w-full border-t border-white/10 px-6 py-10 space-y-6"
+      style={{ backgroundColor: "${bg_color}", fontFamily: "${font_family}" }}
+    >
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="text-sm font-bold text-white">{brandName}</div>
+          <p className="text-xs text-slate-400 mt-1">{copyright}</p>
+        </div>
+        ${cta_jsx}
+      </div>
+    </footer>
+  );
+};
+
+export default ${component_name};

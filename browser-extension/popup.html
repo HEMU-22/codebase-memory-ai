@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Codebase Memory AI — Website Intel</title>
+    <style>
+      body {
+        width: 320px;
+        margin: 0;
+        padding: 14px;
+        background: #080f1c;
+        color: #f5f7ff;
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 12px;
+      }
+      h1 { font-size: 14px; margin: 0 0 4px; color: #00d9f5; }
+      p.sub { font-size: 11px; color: #94a3b8; margin: 0 0 10px; line-height: 1.4; }
+      label { display: block; font-size: 10px; color: #cbd5e1; margin: 8px 0 4px; }
+      input {
+        width: 100%; box-sizing: border-box;
+        background: #050b14; border: 1px solid #1e3a5f; border-radius: 6px;
+        padding: 6px 8px; color: #f5f7ff; font-size: 11px;
+      }
+      button {
+        width: 100%; margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+        border: 1px solid rgba(0,217,245,0.4); background: #0d1929; color: #00d9f5;
+        font-weight: 600; font-size: 11px; cursor: pointer;
+      }
+      button.primary { background: linear-gradient(90deg,#00d9f5,#268bff); color: #050b14; border: none; }
+      button:disabled { opacity: 0.45; cursor: not-allowed; }
+      .warn {
+        margin-top: 8px; padding: 7px 9px; border-radius: 6px;
+        background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35);
+        color: #fcd34d; font-size: 10px; display: none;
+      }
+      .status { margin-top: 8px; font-size: 10px; color: #80e6ae; white-space: pre-wrap; }
+      .err { color: #fb7185; }
+    </style>
+  </head>
+  <body>
+    <h1>Website Intelligence</h1>
+    <p class="sub">Captures design tokens, layout, motion &amp; tech hints from this tab only. Cookies, tokens &amp; form values are never read.</p>
+
+    <label for="exclude">Exclude CSS selector (optional)</label>
+    <input id="exclude" type="text" placeholder=".private-panel, [data-secret]" />
+
+    <label for="backend">Local backend URL</label>
+    <input id="backend" type="text" value="http://127.0.0.1:8000/api/v1/website-intel/specs" />
+
+    <div id="licenseNotice" class="warn" style="display:block; margin-bottom:8px; background:rgba(0,217,245,0.08); border-color:rgba(0,217,245,0.3); color:#bae6fd;">
+      This creates an original implementation inspired by the design. Check the site's terms and your licensing obligations before shipping.
+      <label style="display:flex; align-items:center; gap:6px; margin-top:6px; color:#e2e8f0; cursor:pointer;">
+        <input id="ackLicense" type="checkbox" style="width:auto; margin:0;" />
+        <span>I understand — do not copy proprietary assets</span>
+      </label>
+    </div>
+
+    <button id="capture" class="primary">Capture Current Tab</button>
+    <button id="download" disabled>Download Design Spec JSON</button>
+    <button id="send" disabled>Send to Codebase Memory AI</button>
+
+    <div id="loginWarn" class="warn">
+      This page contains a password input or may sit behind login. Exclude private elements before sending.
+    </div>
+    <div id="status" class="status"></div>
+    <script src="popup.js"></script>
+  </body>
+</html>
