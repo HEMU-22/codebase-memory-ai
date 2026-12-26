@@ -13,9 +13,10 @@ RUN pip install --no-cache-dir --upgrade pip \
 COPY backend/app ./backend/app
 COPY backend/alembic ./backend/alembic
 COPY backend/alembic.ini ./backend/alembic.ini
+COPY config ./config
 
 RUN mkdir -p /app/backend/uploads /app/backend/workspaces
 
 EXPOSE 8000
 
-CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
