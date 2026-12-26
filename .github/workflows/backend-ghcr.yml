@@ -29,7 +29,8 @@ jobs:
 
       - name: Build backend Docker image
         run: |
-          IMAGE_TAG="ghcr.io/${{ github.repository_owner }}/codebase-memory-backend:${{ github.sha }}"
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          IMAGE_TAG="ghcr.io/${OWNER}/codebase-memory-backend:${{ github.sha }}"
           docker build -f backend/Dockerfile -t "$IMAGE_TAG" .
           echo "IMAGE_TAG=$IMAGE_TAG" >> "$GITHUB_ENV"
 
