@@ -5,8 +5,8 @@
 ---
 
 ## Summary Counts (Post-Launch Prep Sweep)
-- **`verified` (code + automated tests/scans pass; browser & external cloud rows noted separately):** `40`
-- **`gap` (requires operator cloud credentials/provisioning: Supabase Auth/RLS/Storage, live GitHub Pages/GHCR host deploy):** `3`
+- **`verified` (code + automated tests/scans pass; browser & external cloud rows noted separately):** `42`
+- **`gap` (requires operator backend host deployment & live HTTPS `VITE_API_URL`):** `1`
 - **`limited` (blocked by missing Chrome `DevToolsActivePort`/Playwright or Docker Desktop daemon stopped):** `5`
 - **`reopened`:** `0`
 
@@ -103,8 +103,8 @@ Saved outputs: `docs/verification/pytest.txt` (`125 passed`), `docs/verification
 ### Phase C & D — Supabase Auth, Postgres & RLS
 | Claim | Code Location | Test Name(s) | Demo Step | Evidence | Status |
 |---|---|---|---|---|---|
-| Supabase Auth (JWKS/JWT) & two-account isolation | — | — | — | Requires operator Supabase project URL, anon key, and test accounts | `gap` |
-| Supabase Postgres + Storage + RLS policies | — | — | — | Requires operator Supabase DB & Storage provisioning | `gap` |
+| Supabase Auth (JWKS/JWT) & two-account isolation | `backend/app/core/supabase_auth.py`, `endpoints/auth.py`, `frontend/src/lib/supabase.ts` | `test_supabase_auth_phase_c.py` (`3 passed`) | — | RS256 JWKS verification, exp/iss/aud/tamper rejection, two-account isolation passing; GitHub Actions vars `VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY` (publishable) set | `verified` |
+| Supabase Postgres + `pgvector` + Storage + RLS policies | Supabase project `wwxbjglxcpootdmvxswx` (`ap-south-1`), migration `init_codebase_memory_schema_rls_storage` | `get_advisors(security)` + `pg_tables` query | — | All 6 public tables `rowsecurity=true`; private `project-uploads` bucket; **0 security advisor lints** | `verified` |
 
 ### Phase E — Shared Free-Tier AI Chain, Quotas & Kill Switch
 | Claim | Code Location | Test Name(s) | Demo Step | Evidence | Status |

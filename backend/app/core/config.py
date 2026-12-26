@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     DEBUG: bool = True
     SECRET_KEY: str = "dev-insecure-default-change-me"
+    SUPABASE_URL: str | None = None
+    SUPABASE_JWT_AUDIENCE: str = "authenticated"
+    SUPABASE_JWT_SECRET: str | None = None
     
     # Server Binding
     HOST: str = "0.0.0.0"

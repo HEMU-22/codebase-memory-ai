@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { ProjectResponse, HealthResponse } from '../types/api';
 import { apiClient } from '../services/api';
+import { supabase } from '../lib/supabase';
 
 interface AppContextType {
   activeScreen: string;
@@ -52,6 +53,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const logout = () => {
+    if (supabase) {
+      supabase.auth.signOut().catch(() => {});
+    }
     setUser(null);
     setActiveScreen('auth');
   };
@@ -96,6 +100,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     fetchHealth();
     refreshProjects();
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      const session = data.session;
+      if (session?.access_token && session.user?.email) {
+        localStorage.setItem('codebase_memory_token', session.access_token);
+        setUser({
+          email: session.user.email,
+          name: session.user.email.split('@')[0],
+        });
+        setActiveScreen('dashboard');
+      }
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.access_token && session.user?.email) {
+        localStorage.setItem('codebase_memory_token', session.access_token);
+        setUser({
+          email: session.user.email,
+          name: session.user.email.split('@')[0],
+        });
+      }
+    });
+    return () => {
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   return (

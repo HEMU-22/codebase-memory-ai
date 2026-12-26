@@ -13,6 +13,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../../context/ToastContext';
 import { apiClient } from '../../services/api';
+import { supabase } from '../../lib/supabase';
 import { FeatureShowcase } from './showcase/FeatureShowcase';
 
 export const SinglePageLogin: React.FC = () => {
@@ -78,10 +79,18 @@ export const SinglePageLogin: React.FC = () => {
       }
       setIsSubmitting(true);
       try {
-        const res = await apiClient.forgotPassword(email);
-        const msg = res.message || 'Password reset link sent to your email.';
-        setSuccessMessage(msg);
-        showToast(msg, 'info', 3000);
+        if (supabase) {
+          const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+          if (error) throw new Error(error.message);
+          const msg = 'Password reset link sent via Supabase Auth. Check your email.';
+          setSuccessMessage(msg);
+          showToast(msg, 'info', 3000);
+        } else {
+          const res = await apiClient.forgotPassword(email);
+          const msg = res.message || 'Password reset link sent to your email.';
+          setSuccessMessage(msg);
+          showToast(msg, 'info', 3000);
+        }
       } catch (err: any) {
         setErrorMessage(err.message || 'Failed to dispatch reset code.');
       } finally {
@@ -110,6 +119,26 @@ export const SinglePageLogin: React.FC = () => {
 
       setIsSubmitting(true);
       try {
+        if (supabase) {
+          const { data, error } = await supabase.auth.signUp({
+            email: email.trim(),
+            password,
+            options: { data: { full_name: fullName.trim() } },
+          });
+          if (error) throw new Error(error.message);
+          if (data.session?.access_token) {
+            localStorage.setItem('codebase_memory_token', data.session.access_token);
+            setUser({ email: email.trim(), name: fullName.trim() });
+            setSuccessMessage('Account registered via Supabase Auth! Redirecting...');
+            showToast('Account registered. Opening workspace...', 'success', 2500);
+            setTimeout(() => setActiveScreen('dashboard'), 800);
+          } else {
+            const msg = 'Check your email to confirm your Supabase account before signing in.';
+            setSuccessMessage(msg);
+            showToast(msg, 'info', 4000);
+          }
+          return;
+        }
         const res = await apiClient.register({
           full_name: fullName.trim(),
           email: email.trim(),
@@ -150,6 +179,22 @@ export const SinglePageLogin: React.FC = () => {
 
     setIsSubmitting(true);
     try {
+      if (supabase) {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+        if (error) throw new Error(error.message);
+        if (data.session?.access_token) {
+          localStorage.setItem('codebase_memory_token', data.session.access_token);
+        }
+        const displayName = email.split('@')[0];
+        setUser({ email: email.trim(), name: displayName });
+        setSuccessMessage(`Signed in via Supabase Auth! Welcome, ${displayName}.`);
+        showToast('Signed in successfully.', 'success', 2500);
+        setTimeout(() => setActiveScreen('dashboard'), 700);
+        return;
+      }
       const res = await apiClient.login({ email: email.trim(), password });
       localStorage.setItem('codebase_memory_token', res.access_token);
       setUser({

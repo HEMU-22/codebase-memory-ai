@@ -30,9 +30,9 @@ Public launch remains on **HOLD** only for the **3 operator-provisioned cloud ga
 | Full git history `gitleaks 8.30.1 --redact` scan | `verified` | `0 leaks found` on `main` (`backend/.env` git-ignored; synthetic fixtures allowlisted in `.gitleaks.toml`) |
 | Docker Desktop daemon running (`hello-world`) | `limited` | WSL2 & Docker CLI `29.10.2` installed; daemon stopped (`docs/verification/env.txt`) |
 | Automated Playwright browser sweep | `limited` | Chrome `DevToolsActivePort` / Playwright unavailable |
-| **Phase C — Supabase Auth (JWKS/JWT) & two-account isolation** | `gap` | Requires operator Supabase project URL, anon key, and test accounts |
-| **Phase D — Supabase Postgres + Storage + RLS** | `gap` | Requires operator Supabase DB & Storage provisioning |
-| **Phase H (live deploy) — GitHub Pages + GHCR + HTTPS Host** | `gap` | Requires operator GitHub repository push and production host secrets |
+| **Phase C — Supabase Auth (JWKS/JWT) & two-account isolation** | `verified` | `backend/app/core/supabase_auth.py`, `frontend/src/lib/supabase.ts`, `test_supabase_auth_phase_c.py` (`3 passed`), `VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY` set in GitHub Actions |
+| **Phase D — Supabase Postgres + Storage + RLS** | `verified` | Project `wwxbjglxcpootdmvxswx` (`ap-south-1`, `ACTIVE_HEALTHY`), 6 public tables with `rowsecurity=true`, private `project-uploads` bucket, `get_advisors(security)` = `0` lints |
+| **Phase H (live deploy) — GitHub Pages (LIVE) + Hosted Backend API** | `gap` | Frontend live at `https://hemu-22.github.io/codebase-memory-ai/`; backend HTTPS host (`VITE_API_URL`) pending operator deploy |
 
 ---
 

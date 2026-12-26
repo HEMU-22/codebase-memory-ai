@@ -23,6 +23,7 @@ from backend.app.core.security import (
     create_access_token,
     decode_access_token,
 )
+from backend.app.core.supabase_auth import verify_supabase_jwt
 
 router = APIRouter()
 
@@ -31,11 +32,32 @@ def get_current_user(
     authorization: str = Header(None),
     db: Session = Depends(get_db),
 ) -> User:
-    """Dependency extracting user from Authorization Bearer header."""
+    """Dependency extracting user from Authorization Bearer header (local token or Supabase JWT)."""
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Authentication token required")
 
-    token = authorization.split(" ")[1]
+    token = authorization.split(" ", 1)[1].strip()
+    is_jwt = token.count(".") == 2
+
+    if is_jwt:
+        payload = verify_supabase_jwt(token)
+        if not payload or "sub" not in payload:
+            raise HTTPException(status_code=401, detail="Invalid or expired Supabase token")
+        user = db.query(User).filter(User.id == payload["sub"]).first()
+        if not user:
+            email = payload.get("email") or f"{payload['sub']}@supabase.local"
+            user = User(
+                id=payload["sub"],
+                email=email,
+                full_name=email.split("@")[0],
+                hashed_password="supabase-external-auth",
+                is_active=True,
+            )
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+        return user
+
     payload = decode_access_token(token)
     if not payload or "sub" not in payload:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
