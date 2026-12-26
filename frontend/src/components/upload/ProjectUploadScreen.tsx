@@ -74,12 +74,8 @@ export const ProjectUploadScreen: React.FC = () => {
     }
   };
 
-  // 2. Upload ZIP or Individual File (backend auto-extracts & auto-indexes)
+  // 2. Upload ZIP or Individual File (auto-creates project if none selected; backend auto-extracts & auto-indexes)
   const handleFileUpload = async () => {
-    if (!selectedProject) {
-      setUploadStatus({ type: 'error', text: 'Please select or create a project first.' });
-      return;
-    }
     if (!selectedFile) {
       setUploadStatus({ type: 'error', text: 'Please select a file to upload.' });
       return;
@@ -91,10 +87,26 @@ export const ProjectUploadScreen: React.FC = () => {
     setJobProgress('Uploading, validating, and running AST indexing...');
 
     try {
+      let targetProject = selectedProject;
+      if (!targetProject) {
+        const derivedName = selectedFile.name.replace(/\.[^/.]+$/, '').trim() || 'Uploaded Project';
+        setJobProgress(`Creating project "${derivedName}"...`);
+        const created = await apiClient.createProject({
+          name: derivedName,
+          description: `Uploaded from ${selectedFile.name}`,
+        });
+        if (!created.success || !created.data) {
+          throw new Error(created.message || 'Could not auto-create project for upload.');
+        }
+        targetProject = created.data;
+        setSelectedProject(targetProject);
+        setJobProgress('Uploading, validating, and running AST indexing...');
+      }
+
       const isZip = selectedFile.name.toLowerCase().endsWith('.zip');
       const res = isZip
-        ? await apiClient.uploadZip(selectedProject.id, selectedFile)
-        : await apiClient.uploadFile(selectedProject.id, selectedFile);
+        ? await apiClient.uploadZip(targetProject.id, selectedFile)
+        : await apiClient.uploadFile(targetProject.id, selectedFile);
 
       const data = res.data;
       const rejected: RejectedEntry[] = data?.rejected_files || [];
@@ -185,9 +197,28 @@ export const ProjectUploadScreen: React.FC = () => {
   // 5. Real GitHub Repository Import (POST /api/v1/projects/{project_id}/github-import)
   const handleGithubImport = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedProject) {
-      setUploadStatus({ type: 'error', text: 'Please select or create a project first.' });
+    if (!githubUrl.trim()) {
+      setUploadStatus({ type: 'error', text: 'Please enter a GitHub repository URL.' });
       return;
+    }
+    let targetProject = selectedProject;
+    if (!targetProject) {
+      const parts = githubUrl.trim().replace(/\.git$/, '').split('/').filter(Boolean);
+      const repoName = parts[parts.length - 1] || 'GitHub Project';
+      try {
+        const created = await apiClient.createProject({
+          name: repoName,
+          description: `Imported from ${githubUrl.trim()}`,
+        });
+        if (!created.success || !created.data) {
+          throw new Error(created.message || 'Could not auto-create project.');
+        }
+        targetProject = created.data;
+        setSelectedProject(targetProject);
+      } catch (err: any) {
+        setUploadStatus({ type: 'error', text: err.message || 'Could not auto-create project.' });
+        return;
+      }
     }
     const cleanUrl = githubUrl.trim();
     if (!cleanUrl) {
@@ -203,7 +234,7 @@ export const ProjectUploadScreen: React.FC = () => {
     setJobProgress('Cloning repository (shallow, single-branch, hooks disabled)...');
 
     try {
-      const res = await apiClient.importGithubRepo(selectedProject.id, {
+      const res = await apiClient.importGithubRepo(targetProject.id, {
         repo_url: cleanUrl,
         branch: githubBranch.trim() || undefined,
         token: tokenToSend,
@@ -383,7 +414,7 @@ export const ProjectUploadScreen: React.FC = () => {
           <button
             type="button"
             onClick={handleFileUpload}
-            disabled={!selectedFile || isUploading || !selectedProject}
+            disabled={!selectedFile || isUploading}
             className="px-6 py-2.5 rounded-[10px] bg-[#80E6AE] text-[#070A09] font-semibold text-xs hover:bg-[#9AF0C0] transition-all disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2"
           >
             {isUploading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
@@ -415,7 +446,7 @@ export const ProjectUploadScreen: React.FC = () => {
           <button
             type="button"
             onClick={handleFileUpload}
-            disabled={!selectedFile || isUploading || !selectedProject}
+            disabled={!selectedFile || isUploading}
             className="px-6 py-2.5 rounded-[10px] bg-[#80E6AE] text-[#070A09] font-semibold text-xs hover:bg-[#9AF0C0] transition-all disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2"
           >
             {isUploading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
@@ -547,7 +578,7 @@ export const ProjectUploadScreen: React.FC = () => {
 
           <button
             type="submit"
-            disabled={githubStage === 'cloning' || !githubUrl.trim() || !selectedProject}
+            disabled={githubStage === 'cloning' || !githubUrl.trim()}
             className="px-6 py-2.5 rounded-[10px] bg-[#80E6AE] text-[#070A09] font-semibold text-xs hover:bg-[#9AF0C0] transition-all disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2"
           >
             {githubStage === 'cloning' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
