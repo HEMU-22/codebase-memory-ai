@@ -27,7 +27,7 @@ Public launch remains on **HOLD** only for the **3 operator-provisioned cloud ga
 | **Phase H.6 — Account Deletion (`DELETE /api/v1/auth/me`)** removes user, projects, uploads, keys, and usage rows | `verified` | `test_account_deletion_removes_user_projects_uploads_keys_and_usage` |
 | **Phase H.1/H.2 — CI workflows** (`deploy-pages.yml`, `backend-ghcr.yml`) + CSP `<meta>` in `frontend/index.html` | `verified` | `.github/workflows/`, `frontend/index.html` |
 | `docs/PRIVACY.md` & `docs/TERMS.md` | `verified` | `docs/PRIVACY.md`, `docs/TERMS.md` |
-| Local `backend/.env` contains live keys (`[openai_sk]`, `[groq_gsk]`, `[db_url_assign]`) & directory not yet `.git` | `limited` | Git-ignored local file; run `git init` + `gitleaks` before pushing and rotate if ever exposed |
+| Full git history `gitleaks 8.30.1 --redact` scan | `verified` | `0 leaks found` on `main` (`backend/.env` git-ignored; synthetic fixtures allowlisted in `.gitleaks.toml`) |
 | Docker Desktop daemon running (`hello-world`) | `limited` | WSL2 & Docker CLI `29.10.2` installed; daemon stopped (`docs/verification/env.txt`) |
 | Automated Playwright browser sweep | `limited` | Chrome `DevToolsActivePort` / Playwright unavailable |
 | **Phase C — Supabase Auth (JWKS/JWT) & two-account isolation** | `gap` | Requires operator Supabase project URL, anon key, and test accounts |

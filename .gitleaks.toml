@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlist empty .env.example template and synthetic test-only fake secret fixtures"
+paths = [
+  '''^backend/\.env\.example$''',
+  '''^backend/tests/''',
+]

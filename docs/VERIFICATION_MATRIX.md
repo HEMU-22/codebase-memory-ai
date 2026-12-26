@@ -5,9 +5,9 @@
 ---
 
 ## Summary Counts (Post-Launch Prep Sweep)
-- **`verified` (code + automated tests/scans pass; browser & external cloud rows noted separately):** `39`
+- **`verified` (code + automated tests/scans pass; browser & external cloud rows noted separately):** `40`
 - **`gap` (requires operator cloud credentials/provisioning: Supabase Auth/RLS/Storage, live GitHub Pages/GHCR host deploy):** `3`
-- **`limited` (blocked by missing Chrome `DevToolsActivePort`/Playwright, Docker Desktop daemon stopped, or non-git directory):** `6`
+- **`limited` (blocked by missing Chrome `DevToolsActivePort`/Playwright or Docker Desktop daemon stopped):** `5`
 - **`reopened`:** `0`
 
 Saved outputs: `docs/verification/pytest.txt` (`125 passed`), `docs/verification/vitest.txt` (`22 passed`), `docs/verification/build.txt` (`375.87 kB`, 0 warnings), `docs/verification/f4_key_grep.txt` (`DIST_SCAN=CLEAN`), `docs/verification/secret_scan.txt` (`gitleaks 8.30.1: 0 leaks in backend/app, frontend/src, docs`), `docs/verification/env.txt`, `docs/verification/design_grep.txt`.
@@ -92,7 +92,7 @@ Saved outputs: `docs/verification/pytest.txt` (`125 passed`), `docs/verification
 | `gitleaks 8.30.1 --no-git --redact` clean on `backend/app`, `frontend/src`, `docs` | Repo source & docs | `gitleaks detect --no-git --redact` | — | `0 leaks found` across `1.37 MB` + `916 KB` + `230 KB` (`docs/verification/secret_scan.txt`) | `verified` |
 | `frontend/dist/` free of `service_role`, `sk-`, `gsk_`, `ghp_`, `SECRET_KEY` | `frontend/dist/**` | Post-build grep | — | `DIST_SCAN=CLEAN (0 hits)` (`docs/verification/f4_key_grep.txt`) | `verified` |
 | `.gitignore` excludes `.env*` (except `.env.example`), `.venv/`, `node_modules/`, `uploads/`, `workspaces/`, `*.db`, `dist/` | `.gitignore` | File inspection | — | Verified in `.gitignore` | `verified` |
-| Full git history `gitleaks` scan | — | — | — | Workspace is not yet a `.git` repo; local `backend/.env` contains live keys (git-ignored) | `limited` |
+| Full git history `gitleaks` scan | `.git`, `.gitleaks.toml` | `gitleaks detect --redact --source .` | — | `0 leaks found` across full git history (`backend/.env` git-ignored; 7 synthetic `.env.example`/`backend/tests/` fixtures allowlisted in `.gitleaks.toml`) | `verified` |
 
 ### Phase A — Docker & Developer Environment
 | Claim | Code Location | Test Name(s) | Demo Step | Evidence | Status |
