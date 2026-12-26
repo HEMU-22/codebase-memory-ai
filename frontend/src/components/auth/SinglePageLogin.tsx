@@ -80,7 +80,10 @@ export const SinglePageLogin: React.FC = () => {
       setIsSubmitting(true);
       try {
         if (supabase) {
-          const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+          const redirectUrl = `${window.location.origin}${window.location.pathname}`;
+          const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+            redirectTo: redirectUrl,
+          });
           if (error) throw new Error(error.message);
           const msg = 'Password reset link sent via Supabase Auth. Check your email.';
           setSuccessMessage(msg);
@@ -120,10 +123,14 @@ export const SinglePageLogin: React.FC = () => {
       setIsSubmitting(true);
       try {
         if (supabase) {
+          const redirectUrl = `${window.location.origin}${window.location.pathname}`;
           const { data, error } = await supabase.auth.signUp({
             email: email.trim(),
             password,
-            options: { data: { full_name: fullName.trim() } },
+            options: {
+              emailRedirectTo: redirectUrl,
+              data: { full_name: fullName.trim() },
+            },
           });
           if (error) throw new Error(error.message);
           if (data.session?.access_token) {
