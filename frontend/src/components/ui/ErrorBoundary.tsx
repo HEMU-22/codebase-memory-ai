@@ -22,8 +22,26 @@ export class ErrorBoundary extends React.Component<
     return { hasError: true, message: error?.message || 'Unexpected render error.' };
   }
 
+  componentDidCatch(error: Error) {
+    const msg = error?.message || '';
+    const isStaleChunk =
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('Importing a module script failed') ||
+      msg.includes('Loading chunk');
+    if (isStaleChunk && typeof window !== 'undefined') {
+      const key = 'cmai_chunk_reload_once';
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        window.location.reload();
+      }
+    }
+  }
+
   render() {
     if (this.state.hasError) {
+      const isStaleChunk =
+        this.state.message.includes('Failed to fetch dynamically imported module') ||
+        this.state.message.includes('Importing a module script failed');
       return (
         <div
           role="alert"
@@ -35,10 +53,17 @@ export class ErrorBoundary extends React.Component<
           <p className="text-[#8A8F98] break-words">{this.state.message}</p>
           <button
             type="button"
-            onClick={() => this.setState({ hasError: false, message: '' })}
+            onClick={() => {
+              if (isStaleChunk) {
+                sessionStorage.removeItem('cmai_chunk_reload_once');
+                window.location.reload();
+              } else {
+                this.setState({ hasError: false, message: '' });
+              }
+            }}
             className="px-3 py-1 rounded-[4px] border border-[#80E6AE]/50 text-[#80E6AE] hover:bg-[#80E6AE]/10"
           >
-            [retry]
+            {isStaleChunk ? '[reload latest version]' : '[retry]'}
           </button>
         </div>
       );
