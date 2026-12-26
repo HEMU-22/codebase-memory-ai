@@ -62,7 +62,7 @@ class Settings(BaseSettings):
     IGNORED_EXTENSIONS: List[str] = [
         ".exe", ".dll", ".so", ".dylib", ".bin",
         ".png", ".jpg", ".jpeg", ".gif", ".ico", ".svg", ".webp",
-        ".pdf", ".zip", ".tar", ".gz", ".7z", ".rar",
+        ".zip", ".tar", ".gz", ".7z", ".rar",
         ".mp4", ".mp3", ".wav", ".avi",
         ".pyc", ".pyo", ".class", ".o", ".obj"
     ]

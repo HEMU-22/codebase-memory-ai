@@ -112,6 +112,20 @@ def init_db() -> None:
             except Exception as e:
                 logger.warning(f"pgvector extension creation notice: {e}")
         Base.metadata.create_all(conn)
+        # Lightweight additive column migration for existing SQLite/Postgres databases
+        additive_columns = [
+            ("files", "kind", "VARCHAR(32) NOT NULL DEFAULT 'source'"),
+            ("files", "page_count", "INTEGER"),
+            ("embeddings", "kind", "VARCHAR(32) NOT NULL DEFAULT 'source'"),
+            ("embeddings", "page_number", "INTEGER"),
+            ("embeddings", "char_start", "INTEGER"),
+            ("embeddings", "char_end", "INTEGER"),
+        ]
+        for table_name, col_name, col_def in additive_columns:
+            try:
+                conn.execute(text(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_def}"))
+            except Exception:
+                pass  # Column already exists
 
     logger.info(f"Database schema initialized successfully [Engine: {_active_db_type}]")
 

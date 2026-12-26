@@ -430,15 +430,15 @@ export const ProjectUploadScreen: React.FC = () => {
             <FileCode2 className="w-7 h-7" />
           </div>
           <div>
-            <h3 className="font-display font-semibold text-white text-base">Upload Single Source File</h3>
+            <h3 className="font-display font-semibold text-white text-base">Upload Single Source File or PDF Document</h3>
             <p className="text-xs text-[#9CA3AF] max-w-md mx-auto mt-1">
-              Supports .py, .ts, .tsx, .js, .jsx, .java, .c, .cpp, .h, .hpp, .sql. Indexed immediately after upload.
+              Supports .pdf (text-based, up to 500 pages) and source files (.py, .ts, .tsx, .js, .jsx, .java, .c, .cpp, .h, .hpp, .sql). Indexed immediately after upload.
             </p>
           </div>
           <div className="max-w-md mx-auto">
             <input
               type="file"
-              accept=".py,.ts,.tsx,.js,.jsx,.java,.c,.cpp,.h,.hpp,.sql"
+              accept=".pdf,.py,.ts,.tsx,.js,.jsx,.java,.c,.cpp,.h,.hpp,.sql"
               onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
               className="block w-full text-xs text-[#9CA3AF] file:mr-4 file:py-2 file:px-4 file:rounded-[8px] file:border-0 file:text-xs file:font-semibold file:bg-[#80E6AE]/12 file:text-[#80E6AE] hover:file:bg-[#80E6AE]/20 cursor-pointer"
             />

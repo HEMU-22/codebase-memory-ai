@@ -16,10 +16,14 @@ from backend.app.models.entities import (
     CodeSymbol as SymbolEntity,
     CodeRelationship as RelationshipEntity,
     AnalysisJob as JobEntity,
+    Embedding as EmbeddingEntity,
 )
 from backend.app.parser.manager import parser_manager
 from backend.app.parser.schema import ParsedFileResult
+from backend.app.rag.chunking.chunker import document_chunker
+from backend.app.rag.embeddings.mock import DeterministicMockEmbeddingProvider
 from backend.app.services.metrics_service import record_event
+from backend.app.services.pdf_extractor import extract_pdf_in_worker
 
 
 def is_binary_content(sample_bytes: bytes) -> bool:
@@ -88,6 +92,7 @@ def scan_directory_files(root_dir: str) -> List[Tuple[str, str]]:
     ignored_dirs = set(settings.IGNORED_DIRECTORIES)
     ignored_exts = set(settings.IGNORED_EXTENSIONS)
     max_file_size = settings.MAX_INDEXABLE_FILE_SIZE_KB * 1024
+    max_pdf_size = settings.MAX_FILE_SIZE_MB * 1024 * 1024
 
     for root, dirs, files in os.walk(root_dir):
         # Exclude ignored directories in-place so os.walk skips descending into them
@@ -95,20 +100,23 @@ def scan_directory_files(root_dir: str) -> List[Tuple[str, str]]:
 
         for file in files:
             _, ext = os.path.splitext(file.lower())
-            if ext in ignored_exts or file.startswith("."):
+            is_pdf = ext == ".pdf"
+            if (not is_pdf and ext in ignored_exts) or file.startswith("."):
                 continue
 
             abs_path = os.path.join(root, file)
             try:
                 size = os.path.getsize(abs_path)
-                if size > max_file_size or size == 0:
+                cap = max_pdf_size if is_pdf else max_file_size
+                if size > cap or size == 0:
                     continue
 
-                # Quick binary check
-                with open(abs_path, "rb") as f:
-                    sample = f.read(1024)
-                    if is_binary_content(sample):
-                        continue
+                if not is_pdf:
+                    # Quick binary check for source files only
+                    with open(abs_path, "rb") as f:
+                        sample = f.read(1024)
+                        if is_binary_content(sample):
+                            continue
 
                 rel_path = os.path.relpath(abs_path, root_dir).replace("\\", "/")
                 results.append((abs_path, rel_path))
@@ -181,9 +189,11 @@ class CodebaseIndexerService:
 
                     sha256 = hashlib.sha256(code_bytes).hexdigest()
                     size_bytes = len(code_bytes)
-                    line_count = len(code_bytes.split(b"\n"))
-                    language = parser_manager.detect_language(rel_path) or "unknown"
                     _, ext = os.path.splitext(rel_path)
+                    is_pdf = ext.lower() == ".pdf"
+                    line_count = 0 if is_pdf else len(code_bytes.split(b"\n"))
+                    language = "pdf" if is_pdf else (parser_manager.detect_language(rel_path) or "unknown")
+                    file_kind = "document" if is_pdf else "source"
 
                     # Existing file entity or new?
                     stmt = select(FileEntity).where(
@@ -200,6 +210,7 @@ class CodebaseIndexerService:
                             filename=os.path.basename(rel_path),
                             extension=ext,
                             language=language,
+                            kind=file_kind,
                             size_bytes=size_bytes,
                             line_count=line_count,
                             sha256_hash=sha256,
@@ -212,13 +223,60 @@ class CodebaseIndexerService:
                         file_record.line_count = line_count
                         file_record.sha256_hash = sha256
                         file_record.language = language
+                        file_record.kind = file_kind
                         file_record.updated_at = datetime.now(timezone.utc)
-                        # Clean existing symbols & relationships for this file to avoid duplicates
+                        # Clean existing symbols, relationships, & document embeddings to avoid duplicates
                         db.execute(delete(SymbolEntity).where(SymbolEntity.file_id == file_record.id))
                         db.execute(delete(RelationshipEntity).where(RelationshipEntity.file_id == file_record.id))
+                        if is_pdf:
+                            db.execute(delete(EmbeddingEntity).where(EmbeddingEntity.file_id == file_record.id))
                         db.flush()
 
-                    # 5. AST Parse & Symbol Extraction
+                    # 5A. Document Branch (.pdf) — NEVER goes through Tree-sitter AST
+                    if is_pdf:
+                        pdf_res = extract_pdf_in_worker(abs_path)
+                        file_record.page_count = pdf_res.page_count
+                        file_record.status = pdf_res.status
+                        file_record.error_message = pdf_res.error_message
+
+                        if pdf_res.ok and pdf_res.pages:
+                            page_dicts = [
+                                {"page_number": p.page_number, "text": p.text}
+                                for p in pdf_res.pages
+                                if p.has_text_layer and p.text
+                            ]
+                            doc_chunks = document_chunker.chunk_pages(
+                                project_id=project_id,
+                                file_id=file_record.id,
+                                file_path=rel_path,
+                                pages=page_dicts,
+                            )
+                            embedder = DeterministicMockEmbeddingProvider()
+                            for ch in doc_chunks:
+                                citation_header = f"# Document: {file_record.filename}, page {ch['page_number']}\n"
+                                full_chunk_text = citation_header + ch["content"]
+                                vec = embedder._generate_vector(ch["content"])
+                                db.add(
+                                    EmbeddingEntity(
+                                        id=ch["id"],
+                                        project_id=project_id,
+                                        file_id=file_record.id,
+                                        symbol_id=None,
+                                        chunk_text=full_chunk_text,
+                                        kind="document",
+                                        page_number=ch["page_number"],
+                                        char_start=ch["char_start"],
+                                        char_end=ch["char_end"],
+                                        embedding=vec,
+                                        dimensions=embedder.dimension,
+                                        model_name=embedder.provider_name,
+                                    )
+                                )
+                        db.flush()
+                        job.files_processed += 1
+                        continue
+
+                    # 5B. Source Code Branch — AST Parse & Symbol Extraction
                     parse_result: ParsedFileResult = parser_manager.parse_code(code_bytes, rel_path)
 
                     file_record.status = "error" if parse_result.has_errors else "parsed"
@@ -284,14 +342,38 @@ class CodebaseIndexerService:
                     # Continue with next file, do not crash whole scan!
                     continue
 
-            # Update project status honestly (never mark "ready" with 0 indexed files)
-            if job.files_processed > 0:
+            # Update project status honestly (never mark "ready" with 0 usable indexed files)
+            usable_count = (
+                db.query(FileEntity)
+                .filter(
+                    FileEntity.project_id == project_id,
+                    FileEntity.status.in_(["parsed", "indexed"]),
+                )
+                .count()
+            )
+            limited_count = (
+                db.query(FileEntity)
+                .filter(
+                    FileEntity.project_id == project_id,
+                    FileEntity.status.like("limited:%"),
+                )
+                .count()
+            )
+            if usable_count > 0:
                 project.status = "ready"
                 job.status = "completed"
+            elif limited_count > 0:
+                project.status = "limited"
+                job.status = "completed"
+                job.error_message = "Indexed files are limited (e.g. scanned PDF without OCR)."
+            elif job.files_processed > 0:
+                project.status = "error"
+                job.status = "completed"
+                job.error_message = "No usable text or source code could be extracted from uploaded files."
             else:
                 project.status = "empty"
                 job.status = "completed"
-                job.error_message = "No indexable source files were found."
+                job.error_message = "No indexable source files or documents were found."
             job.completed_at = datetime.now(timezone.utc)
             db.commit()
             try:

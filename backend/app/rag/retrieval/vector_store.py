@@ -1,5 +1,6 @@
 import math
 import json
+import os
 import re
 from typing import List, Dict, Any, Optional
 from sqlalchemy.orm import Session
@@ -39,6 +40,10 @@ class SearchResultItem:
         symbol_kind: Optional[str],
         content: str,
         score: float,
+        kind: str = "source",
+        page_number: Optional[int] = None,
+        char_start: Optional[int] = None,
+        char_end: Optional[int] = None,
     ):
         self.chunk_id = chunk_id
         self.project_id = project_id
@@ -52,6 +57,16 @@ class SearchResultItem:
         self.symbol_kind = symbol_kind
         self.content = content
         self.score = score
+        self.kind = kind
+        self.page_number = page_number
+        self.char_start = char_start
+        self.char_end = char_end
+
+    @property
+    def citation(self) -> str:
+        if self.kind == "document" and self.page_number is not None:
+            return f"{os.path.basename(self.file_path)}, page {self.page_number}"
+        return f"{self.file_path}:{self.start_line}-{self.end_line}"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -67,6 +82,11 @@ class SearchResultItem:
             "symbol_kind": self.symbol_kind,
             "content": self.content,
             "score": round(self.score, 4),
+            "kind": self.kind,
+            "page_number": self.page_number,
+            "char_start": self.char_start,
+            "char_end": self.char_end,
+            "citation": self.citation,
         }
 
 
@@ -204,6 +224,7 @@ class VectorStoreService:
                 except Exception:
                     pass
 
+            item_kind = getattr(emb, "kind", None) or getattr(f, "kind", None) or "source"
             item = SearchResultItem(
                 chunk_id=emb.id,
                 project_id=project_id,
@@ -212,11 +233,15 @@ class VectorStoreService:
                 language=f.language or "text",
                 start_line=start_line,
                 end_line=end_line,
-                chunk_type="symbol" if sym else "module",
+                chunk_type="document" if item_kind == "document" else ("symbol" if sym else "module"),
                 symbol_name=sym.name if sym else None,
                 symbol_kind=sym.kind if sym else None,
                 content=emb.chunk_text,
                 score=final_score,
+                kind=item_kind,
+                page_number=getattr(emb, "page_number", None),
+                char_start=getattr(emb, "char_start", None),
+                char_end=getattr(emb, "char_end", None),
             )
             scored_items.append(item)
 

@@ -25,3 +25,5 @@ class ProjectResponse(ProjectBase):
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     status: str = Field(default="initialized", description="Project processing status")
     total_files: int = Field(default=0, description="Total files tracked in project")
+    source_files: int = Field(default=0, description="Source code files tracked in project")
+    document_files: int = Field(default=0, description="Indexed PDF document files tracked in project")

@@ -52,7 +52,19 @@ def list_projects(db: Session = Depends(get_db)) -> APIResponse[List[ProjectResp
     
     result = []
     for p in projects:
-        file_count = db.query(func.count(FileEntity.id)).filter(FileEntity.project_id == p.id).scalar() or 0
+        source_count = (
+            db.query(func.count(FileEntity.id))
+            .filter(FileEntity.project_id == p.id, FileEntity.kind == "source")
+            .scalar()
+            or 0
+        )
+        doc_count = (
+            db.query(func.count(FileEntity.id))
+            .filter(FileEntity.project_id == p.id, FileEntity.kind == "document")
+            .scalar()
+            or 0
+        )
+        file_count = source_count + doc_count
         result.append(
             ProjectResponse(
                 id=p.id,
@@ -61,6 +73,8 @@ def list_projects(db: Session = Depends(get_db)) -> APIResponse[List[ProjectResp
                 repository_url=p.repository_url,
                 status=p.status,
                 total_files=file_count,
+                source_files=source_count,
+                document_files=doc_count,
                 created_at=p.created_at,
                 updated_at=p.updated_at,
             )

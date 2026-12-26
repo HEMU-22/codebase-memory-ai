@@ -130,7 +130,11 @@ export const ProjectOverviewCard: React.FC<ProjectOverviewCardProps> = ({
                     <div className="flex items-center space-x-3 text-[11px] text-[#94A3B8] mt-2">
                       <span className="flex items-center space-x-1">
                         <Code2 className="w-3.5 h-3.5 text-[#80E6AE]" />
-                        <span>{proj.total_files || 0} files</span>
+                        <span>
+                          {typeof proj.source_files === 'number' && typeof proj.document_files === 'number' && proj.document_files > 0
+                            ? `${proj.source_files} source · ${proj.document_files} pdf`
+                            : `${proj.total_files || 0} files`}
+                        </span>
                       </span>
                       <span className="flex items-center space-x-1">
                         <Clock className="w-3.5 h-3.5 text-[#94A3B8]" />
@@ -149,6 +153,13 @@ export const ProjectOverviewCard: React.FC<ProjectOverviewCardProps> = ({
                       return (
                         <span className="px-2 py-0.5 rounded-[4px] text-[10px] font-mono uppercase bg-[#FCA5A5]/10 text-[#FCA5A5] border border-[#FCA5A5]/40">
                           [error]
+                        </span>
+                      );
+                    }
+                    if (s === 'limited') {
+                      return (
+                        <span className="px-2 py-0.5 rounded-[4px] text-[10px] font-mono uppercase bg-[#FDE68A]/10 text-[#FDE68A] border border-[#FDE68A]/40">
+                          [limited]
                         </span>
                       );
                     }

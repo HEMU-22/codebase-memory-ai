@@ -23,6 +23,8 @@ class File(Base):
     filename: Mapped[str] = mapped_column(String(255), nullable=False)
     extension: Mapped[str] = mapped_column(String(50), nullable=False)
     language: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    kind: Mapped[str] = mapped_column(String(32), default="source", nullable=False, index=True)
+    page_count: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     size_bytes: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     line_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     sha256_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)

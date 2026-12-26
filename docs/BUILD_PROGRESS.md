@@ -82,3 +82,21 @@ All planned phases (0, 1, 2, 2B, 3, 4, 4B, 6, 7, 8) are complete. Remaining opti
   - Frontend build: `tsc -b && vite build` PASS (`375.87 kB` initial chunk, 0 warnings)
   - `gitleaks 8.30.1`: `0 leaks found` across `backend/app`, `frontend/src`, `docs`
   - `frontend/dist/` secret scan: `DIST_SCAN=CLEAN (0 hits)`
+
+
+---
+
+## ZIP & PDF Document Support (D-a through D-e) + BUG-01 Fix
+- **Status:** `done`
+- **Files added/changed:**
+  - `backend/requirements.txt` (`pypdf==5.4.0`, BSD-3-Clause)
+  - `backend/app/core/config.py`, `backend/app/models/entities/file.py`, `backend/app/models/entities/embedding.py`, `backend/app/db/session.py`
+  - `backend/app/services/pdf_extractor.py`, `backend/app/rag/chunking/chunker.py` (`DocumentChunker`), `backend/app/services/indexer.py`
+  - `backend/app/rag/retrieval/vector_store.py`, `backend/app/rag/prompts.py`, `backend/app/rag/engine.py`, `backend/app/models/schemas/chat.py`, `backend/app/models/schemas/projects.py`, `backend/app/api/v1/endpoints/projects.py`, `backend/app/api/v1/endpoints/upload.py`
+  - `frontend/vite.config.ts` (`manualChunks`, `BUG-01` fixed), `frontend/src/types/api.ts`, `frontend/src/components/upload/ProjectUploadScreen.tsx`, `frontend/src/components/dashboard/ProjectOverviewCard.tsx`
+  - `backend/tests/test_pdf_document_support.py`, `docs/DOCUMENT_SUPPORT_PLAN.md`, `docs/DOCUMENT_SUPPORT.md`, `docs/BUG_TRIAGE.md`
+- **Results:**
+  - Backend `pytest -rs`: `137 passed` (9 new PDF tests + 128 existing; 0 failed, 0 skipped)
+  - Frontend `vitest`: `22 passed (22)`
+  - Frontend build: `248.66 kB` main chunk (`0` warnings)
+  - 50-page PDF benchmark: `37.67 ms/page`, `1.16 MB` peak memory

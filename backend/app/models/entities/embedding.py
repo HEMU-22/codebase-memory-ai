@@ -25,6 +25,10 @@ class Embedding(Base):
     )
 
     chunk_text: Mapped[str] = mapped_column(Text, nullable=False)
+    kind: Mapped[str] = mapped_column(String(32), default="source", nullable=False, index=True)
+    page_number: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    char_start: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    char_end: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     embedding: Mapped[Optional[list[float]]] = mapped_column(
         VectorType(dim=settings.EMBEDDING_DIMENSIONS), nullable=True
     )

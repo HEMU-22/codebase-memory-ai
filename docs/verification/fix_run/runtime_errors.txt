@@ -1,0 +1,3 @@
+﻿HEALTH_LOCAL=200 {"success":true,"message":"Backend service is operational","data":{"status":"healthy","project":"Codebase Memory AI","version":"0.1.0","environment":"development","database":{"status":"healthy","engine":"sqlite","latency_ms":0.91,"pgvector_enabled":false,"tables_accessible":true,"info":"Running on local SQLite with JSON-vector serialization fallback"},"timestamp":"2026-12-26T08:04:22.687116Z"}}
+FRONTEND_LOCAL=200
+OPENAPI_PATHS=85

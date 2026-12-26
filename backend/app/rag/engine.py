@@ -47,6 +47,9 @@ class RAGEngine:
                 start_line=c.start_line,
                 end_line=c.end_line,
                 snippet=c.content[:200] + ("..." if len(c.content) > 200 else ""),
+                kind=c.kind,
+                page_number=c.page_number,
+                citation_label=c.citation,
             )
             for c in retrieved_chunks
         ]

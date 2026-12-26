@@ -83,8 +83,9 @@ async def upload_codebase_files(
 
         _, ext = os.path.splitext(safe_filename.lower())
         is_zip = ext == ".zip"
+        is_pdf = ext == ".pdf"
 
-        if not is_zip and ext in ignored_exts:
+        if not is_zip and not is_pdf and ext in ignored_exts:
             rejected_meta.append(
                 RejectedFileMeta(
                     filename=safe_filename,
@@ -107,7 +108,8 @@ async def upload_codebase_files(
             await file.close()
             continue
 
-        limit_bytes = max_archive_bytes if is_zip else max_single_bytes
+        max_pdf_bytes = settings.MAX_FILE_SIZE_MB * 1024 * 1024
+        limit_bytes = max_archive_bytes if is_zip else (max_pdf_bytes if is_pdf else max_single_bytes)
         file_size = 0
         oversized = False
         try:

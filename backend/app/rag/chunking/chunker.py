@@ -108,4 +108,69 @@ class CodeChunker:
         return chunks
 
 
+class DocumentChunker:
+    """Sliding character-window chunker for page-based PDF documents.
+
+    Preserves project_id, file_id, file_path, page_number, and exact character offsets.
+    """
+
+    def __init__(self, chunk_size_chars: int = 1200, chunk_overlap_chars: int = 200):
+        self.chunk_size_chars = max(100, chunk_size_chars)
+        self.chunk_overlap_chars = min(max(0, chunk_overlap_chars), self.chunk_size_chars - 50)
+
+    def chunk_pages(
+        self,
+        project_id: str,
+        file_id: str,
+        file_path: str,
+        pages: List[Dict],
+    ) -> List[Dict]:
+        """Splits extracted PDF pages into overlapping character-window chunks."""
+        chunks: List[Dict] = []
+        step = max(1, self.chunk_size_chars - self.chunk_overlap_chars)
+        for page in pages:
+            page_num = int(page.get("page_number", 1))
+            text = (page.get("text") or "").strip()
+            if not text:
+                continue
+            length = len(text)
+            if length <= self.chunk_size_chars:
+                chunks.append(
+                    {
+                        "id": str(uuid.uuid4()),
+                        "project_id": project_id,
+                        "file_id": file_id,
+                        "file_path": file_path,
+                        "kind": "document",
+                        "page_number": page_num,
+                        "char_start": 0,
+                        "char_end": length,
+                        "content": text,
+                    }
+                )
+                continue
+
+            for start in range(0, length, step):
+                end = min(length, start + self.chunk_size_chars)
+                piece = text[start:end].strip()
+                if piece:
+                    chunks.append(
+                        {
+                            "id": str(uuid.uuid4()),
+                            "project_id": project_id,
+                            "file_id": file_id,
+                            "file_path": file_path,
+                            "kind": "document",
+                            "page_number": page_num,
+                            "char_start": start,
+                            "char_end": end,
+                            "content": piece,
+                        }
+                    )
+                if end >= length:
+                    break
+        return chunks
+
+
 code_chunker = CodeChunker()
+document_chunker = DocumentChunker()

@@ -14,6 +14,9 @@ class SourceCitation(BaseModel):
     start_line: Optional[int] = None
     end_line: Optional[int] = None
     snippet: Optional[str] = None
+    kind: str = "source"
+    page_number: Optional[int] = None
+    citation_label: Optional[str] = None
 
 
 class ChatRequest(BaseModel):

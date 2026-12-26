@@ -38,6 +38,8 @@ export interface ProjectResponse {
   repository_url?: string;
   status: string;
   total_files: number;
+  source_files?: number;
+  document_files?: number;
   created_at: string;
   updated_at: string;
 }

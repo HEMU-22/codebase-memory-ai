@@ -1,0 +1,10 @@
+2026-12-26 13:34:21 [INFO] [Codebase Memory AI] Starting Codebase Memory AI v0.1.0 [development]
+2026-12-26 13:34:21 [INFO] [Codebase Memory AI] Database schema initialized successfully [Engine: sqlite]
+INFO:     127.0.0.1:60024 - "GET /api/v1/health HTTP/1.1" 200 OK
+2026-12-26 13:34:22 [INFO] [Codebase Memory AI] GET /api/v1/health -> 200 (534.51ms)
+INFO:     127.0.0.1:60024 - "GET /api/v1/openapi.json HTTP/1.1" 200 OK
+2026-12-26 13:34:23 [INFO] [Codebase Memory AI] GET /api/v1/openapi.json -> 200 (635.55ms)
+INFO:     Started server process [20772]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)

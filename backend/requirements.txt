@@ -27,6 +27,9 @@ tree-sitter-sql==0.3.13
 # Security & Encryption (BYOK Key Store)
 cryptography==51.0.1
 
+# PDF Document Text Extraction (BSD-3-Clause)
+pypdf==5.4.0
+
 # Testing & Client (Phase 2)
 pytest==9.2.0
 httpx==0.29.0
